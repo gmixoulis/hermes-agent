@@ -293,6 +293,7 @@ class TestFirecrawlScrapeTimeout:
         assert call_kwargs.kwargs.get("timeout") == 60_000, (
             f"Expected timeout=60000, got {call_kwargs.kwargs.get('timeout')}"
         )
+        assert call_kwargs.kwargs.get("max_age") == 0
 
         # Verify the result was processed correctly
         assert len(results) == 1

@@ -126,11 +126,14 @@ class _KeylessFirecrawlClient:
         return response.json()
 
     search = lambda self, *, query, limit=5: self._post("/v2/search", {"query": query, "limit": limit})
-    def scrape(self, *, url, formats, timeout=None):
-        # _scrape_one passes the SDK's server-side ``timeout`` (ms); the v2 REST payload takes the same field.
+    def scrape(self, *, url, formats, timeout=None, max_age=None):
+        # _scrape_one passes the SDK's server-side ``timeout`` (ms) and ``max_age``; the v2 REST payload
+        # takes the same fields (maxAge = maximum cached-snapshot age in ms).
         payload = {"url": url, "formats": formats}
         if timeout is not None:
             payload["timeout"] = timeout
+        if max_age is not None:
+            payload["maxAge"] = max_age
         return self._post("/v2/scrape", payload)
 
 
@@ -293,6 +296,9 @@ async def _scrape_one(url: str, formats: list[str], format: Optional[str]) -> di
                     url=url,
                     formats=formats,
                     timeout=60_000,
+                    # Firecrawl serves cached snapshots by default (hours old on busy pages);
+                    # agents need the live page, so always force a fresh fetch.
+                    max_age=0,
                 ),
                 timeout=60,
             )

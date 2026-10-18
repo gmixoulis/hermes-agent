@@ -184,11 +184,18 @@ class TestFirecrawlClientConfig:
         monkeypatch.setattr(firecrawl_provider.httpx, "post", _fake_post)
 
         client = firecrawl_provider._KeylessFirecrawlClient()
-        result = client.scrape(url="https://example.com", formats=["markdown"])
+        result = client.scrape(
+            url="https://example.com", formats=["markdown"], timeout=60_000, max_age=0
+        )
 
         assert result["success"] is True
         assert captured["url"] == "https://api.firecrawl.dev/v2/scrape"
-        assert captured["json"] == {"url": "https://example.com", "formats": ["markdown"]}
+        assert captured["json"] == {
+            "url": "https://example.com",
+            "formats": ["markdown"],
+            "timeout": 60_000,
+            "maxAge": 0,
+        }
         assert captured["headers"] == {"Content-Type": "application/json"}
         assert "Authorization" not in captured["headers"]
 
@@ -219,6 +226,7 @@ class TestFirecrawlClientConfig:
 
         assert "error" not in entry or not entry["error"], entry
         assert captured["json"]["timeout"] == 60_000
+        assert captured["json"]["maxAge"] == 0
 
 
 class TestBackendSelection:
